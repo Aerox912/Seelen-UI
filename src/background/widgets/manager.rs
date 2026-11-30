@@ -62,12 +62,20 @@ impl WidgetManager {
             .unwrap_or(false)
     }
 
-    pub fn set_status(&self, label: &WidgetWebviewLabel, status: WidgetStatus) {
-        self.deployments.get(&label.widget_id, |deploy| {
-            deploy.pods.get(label, |instance| {
-                instance.set_status(status);
-            });
-        });
+    pub fn set_status(
+        &self,
+        label: &WidgetWebviewLabel,
+        hwnd: isize,
+        status: WidgetStatus,
+    ) -> bool {
+        self.deployments
+            .get(&label.widget_id, |deploy| {
+                deploy
+                    .pods
+                    .get(label, |pod| pod.report_status(hwnd, status))
+                    .unwrap_or(false)
+            })
+            .unwrap_or(false)
     }
 
     pub fn suspend_all(&self) {
